@@ -569,5 +569,17 @@ namespace RiskGame.Resources
 
         public static string MatchLeaveCancelButton => ResourceManager.GetString("MatchLeaveCancelButton", _resourceCulture);
 
+        public static string SettingsAudioLabel => ResourceManager.GetString("SettingsAudioLabel", _resourceCulture);
+
+        public static string SettingsMusicEnabled => ResourceManager.GetString("SettingsMusicEnabled", _resourceCulture);
+
+        public static string SettingsConquestSoundsEnabled =>
+            ResourceManager.GetString("SettingsConquestSoundsEnabled", _resourceCulture);
+
+        public static string SettingsAudioSaved => ResourceManager.GetString("SettingsAudioSaved", _resourceCulture);
+
+        public static string SettingsAudioSaveError =>
+            ResourceManager.GetString("SettingsAudioSaveError", _resourceCulture);
+
     }
 }

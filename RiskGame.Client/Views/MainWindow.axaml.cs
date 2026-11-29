@@ -22,6 +22,7 @@ namespace RiskGame.Views
 
         private void OnWindowLoaded(object? sender, RoutedEventArgs routedEventArgs)
         {
+            GameAudioService.PlayMenuMusic();
             RefreshInboxIndicator();
         }
 

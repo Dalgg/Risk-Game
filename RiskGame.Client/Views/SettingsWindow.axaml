@@ -1,48 +1,121 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="using:RiskGame.Resources"
+        xmlns:vm="using:RiskGame.ViewModels"
         x:Class="RiskGame.Views.SettingsWindow"
+        x:DataType="vm:SettingsViewModel"
         Title="{x:Static res:Strings.SettingsTitleLabel}"
-        Width="600" Height="550"
-        Background="#181A25">
+        Width="600"
+        Height="550"
+        MinWidth="600"
+        MinHeight="550"
+        Background="{StaticResource ScoreboardBackgroundBrush}">
 
-    <Border Background="#25293A" BorderBrush="#353A5A" BorderThickness="2"
-            Width="430" Height="450" HorizontalAlignment="Center" VerticalAlignment="Center"
-            CornerRadius="10">
-        <Grid RowDefinitions="Auto, *, Auto" Margin="30">
+    <Window.Resources>
+        <x:Double x:Key="SettingsCardWidth">430</x:Double>
+        <x:Double x:Key="SettingsCardHeight">450</x:Double>
+        <x:Double x:Key="SettingsContentWidth">330</x:Double>
+        <x:Double x:Key="SettingsLanguageWidth">180</x:Double>
+        <x:Double x:Key="SettingsTitleSize">30</x:Double>
+        <x:Double x:Key="SettingsStatusSize">13</x:Double>
+        <x:Double x:Key="SettingsSectionSpacing">24</x:Double>
+        <x:Double x:Key="SettingsControlSpacing">10</x:Double>
+        <Thickness x:Key="SettingsContentMargin">30</Thickness>
+        <Thickness x:Key="SettingsTitleMargin">0,0,0,24</Thickness>
+        <Thickness x:Key="SettingsStatusMargin">0,12,0,0</Thickness>
+        <Thickness x:Key="SettingsBackMargin">0,20,0,0</Thickness>
+        <Thickness x:Key="SettingsBackPadding">28,10</Thickness>
+        <CornerRadius x:Key="SettingsCardRadius">10</CornerRadius>
+        <CornerRadius x:Key="SettingsControlRadius">6</CornerRadius>
+    </Window.Resources>
 
-            <TextBlock Grid.Row="0" Text="{x:Static res:Strings.SettingsTitleLabel}" Foreground="White" FontSize="30"
-                       FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,28"/>
+    <Border Background="{StaticResource ScoreboardPanelBrush}"
+            BorderBrush="{StaticResource ScoreboardBorderBrush}"
+            BorderThickness="{StaticResource ScoreboardBorderThickness}"
+            Width="{StaticResource SettingsCardWidth}"
+            Height="{StaticResource SettingsCardHeight}"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            CornerRadius="{StaticResource SettingsCardRadius}">
+        <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="{StaticResource SettingsContentMargin}">
+            <TextBlock Grid.Row="0"
+                       Text="{x:Static res:Strings.SettingsTitleLabel}"
+                       Foreground="{StaticResource ScoreboardTextBrush}"
+                       FontSize="{StaticResource SettingsTitleSize}"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"
+                       Margin="{StaticResource SettingsTitleMargin}" />
 
-            <StackPanel Grid.Row="1" Spacing="25" HorizontalAlignment="Center" Width="270">
+            <StackPanel Grid.Row="1"
+                        Spacing="{StaticResource SettingsSectionSpacing}"
+                        HorizontalAlignment="Center"
+                        Width="{StaticResource SettingsContentWidth}">
+                <StackPanel Spacing="{StaticResource SettingsControlSpacing}">
+                    <TextBlock Text="{x:Static res:Strings.SettingsLanguageLabel}"
+                               Foreground="{StaticResource ScoreboardAccentBrush}"
+                               FontSize="{StaticResource ScoreboardTextSize}"
+                               FontWeight="Bold" />
 
-                <StackPanel Spacing="10">
-                    <TextBlock Text="{x:Static res:Strings.SettingsLanguageLabel}" Foreground="#D4A32D" FontSize="16" FontWeight="Bold"/>
-                    <ComboBox x:Name="LanguageComboBox" Width="180" Background="#EBEBEB" Foreground="Black"
-                              CornerRadius="6" SelectionChanged="OnLanguageChanged">
-                        <ComboBoxItem Content="{x:Static res:Strings.SettingsLanguageSpanish}"/>
-                        <ComboBoxItem Content="{x:Static res:Strings.SettingsLanguageEnglish}"/>
+                    <ComboBox x:Name="LanguageComboBox"
+                              Width="{StaticResource SettingsLanguageWidth}"
+                              CornerRadius="{StaticResource SettingsControlRadius}"
+                              TabIndex="0"
+                              SelectionChanged="OnLanguageChanged">
+                        <ComboBoxItem Content="{x:Static res:Strings.SettingsLanguageSpanish}" />
+                        <ComboBoxItem Content="{x:Static res:Strings.SettingsLanguageEnglish}" />
                     </ComboBox>
                 </StackPanel>
 
-                <StackPanel Spacing="10">
-                    <TextBlock Text="{x:Static res:Strings.SettingsVolumeLabel}" Foreground="#D8DCE8" FontSize="16"/>
-                    <Grid ColumnDefinitions="*, Auto">
-                        <Slider Grid.Column="0" Value="75" Minimum="0" Maximum="100" VerticalAlignment="Center"/>
-                    </Grid>
-                </StackPanel>
+                <StackPanel Spacing="{StaticResource SettingsControlSpacing}">
+                    <TextBlock Text="{x:Static res:Strings.SettingsAudioLabel}"
+                               Foreground="{StaticResource ScoreboardAccentBrush}"
+                               FontSize="{StaticResource ScoreboardTextSize}"
+                               FontWeight="Bold" />
 
-                <StackPanel Spacing="10">
-                    <TextBlock Text="{x:Static res:Strings.SettingsBrightnessLabel}" Foreground="#D8DCE8" FontSize="16"/>
-                    <Grid ColumnDefinitions="*, Auto">
-                        <Slider Grid.Column="0" Value="50" Minimum="0" Maximum="100" VerticalAlignment="Center"/>
-                    </Grid>
+                    <CheckBox x:Name="MusicEnabledCheckBox"
+                              IsChecked="{Binding IsMusicEnabled, Mode=TwoWay}"
+                              IsThreeState="False"
+                              TabIndex="1">
+                        <TextBlock Text="{x:Static res:Strings.SettingsMusicEnabled}"
+                                   Foreground="{StaticResource ScoreboardTextBrush}"
+                                   FontSize="{StaticResource ScoreboardTextSize}"
+                                   TextWrapping="Wrap" />
+                    </CheckBox>
+
+                    <CheckBox x:Name="ConquestSoundsEnabledCheckBox"
+                              IsChecked="{Binding AreConquestSoundsEnabled, Mode=TwoWay}"
+                              IsThreeState="False"
+                              TabIndex="2">
+                        <TextBlock Text="{x:Static res:Strings.SettingsConquestSoundsEnabled}"
+                                   Foreground="{StaticResource ScoreboardTextBrush}"
+                                   FontSize="{StaticResource ScoreboardTextSize}"
+                                   TextWrapping="Wrap" />
+                    </CheckBox>
                 </StackPanel>
             </StackPanel>
 
-            <Button Grid.Row="2" Content="{x:Static res:Strings.GlobalBackButton}" Background="#A12431"
-                    Foreground="White" FontSize="17" FontWeight="Bold" CornerRadius="8" Padding="28,10"
-                    HorizontalAlignment="Center" Margin="0,28,0,0" Click="BackClick" />
+            <TextBlock Grid.Row="2"
+                       Text="{Binding StatusMessage}"
+                       IsVisible="{Binding HasStatusMessage}"
+                       Foreground="{StaticResource ScoreboardTextBrush}"
+                       FontSize="{StaticResource SettingsStatusSize}"
+                       TextWrapping="Wrap"
+                       HorizontalAlignment="Center"
+                       Margin="{StaticResource SettingsStatusMargin}" />
+
+            <Button Grid.Row="3"
+                    Content="{x:Static res:Strings.GlobalBackButton}"
+                    Background="{StaticResource ProfileLogoutBrush}"
+                    Foreground="{StaticResource ScoreboardTextBrush}"
+                    FontSize="{StaticResource ScoreboardTextSize}"
+                    FontWeight="Bold"
+                    CornerRadius="{StaticResource ScoreboardRadius}"
+                    Padding="{StaticResource SettingsBackPadding}"
+                    HorizontalAlignment="Center"
+                    Margin="{StaticResource SettingsBackMargin}"
+                    TabIndex="3"
+                    IsCancel="True"
+                    Click="BackClick" />
         </Grid>
     </Border>
 </Window>

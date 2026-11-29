@@ -293,4 +293,9 @@
   <data name="MatchLeaveConfirmMessage" xml:space="preserve"><value>Si sales ahora contará como abandono y no podrás volver a la sala original.</value></data>
   <data name="MatchLeaveConfirmButton" xml:space="preserve"><value>SÍ, ABANDONAR</value></data>
   <data name="MatchLeaveCancelButton" xml:space="preserve"><value>SEGUIR JUGANDO</value></data>
+  <data name="SettingsAudioLabel" xml:space="preserve"><value>Audio</value></data>
+  <data name="SettingsMusicEnabled" xml:space="preserve"><value>Habilitar música</value></data>
+  <data name="SettingsConquestSoundsEnabled" xml:space="preserve"><value>Habilitar sonidos de conquista</value></data>
+  <data name="SettingsAudioSaved" xml:space="preserve"><value>Preferencias de audio guardadas.</value></data>
+  <data name="SettingsAudioSaveError" xml:space="preserve"><value>No se pudieron guardar las preferencias de audio.</value></data>
 </root>

@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Interactivity;
 using RiskGame.Resources;
+using RiskGame.ViewModels;
 
 namespace RiskGame.Views
 {
@@ -14,12 +15,18 @@ namespace RiskGame.Views
         private const int SpanishOptionIndex = 0;
 
         private const int EnglishOptionIndex = 1;
+        private const string SpanishCultureName = "es-MX";
+        private const string EnglishCultureName = "en-US";
 
-        public SettingsWindow()
+        public SettingsWindow() : this(new SettingsViewModel())
+        {
+        }
+
+        public SettingsWindow(SettingsViewModel settingsViewModel)
         {
             InitializeComponent();
-
-            bool isEnglishActive = Strings.Culture != null && Strings.Culture.Name == "en-US";
+            DataContext = settingsViewModel;
+            bool isEnglishActive = Strings.Culture != null && Strings.Culture.Name == EnglishCultureName;
             if (isEnglishActive)
             {
                 LanguageComboBox.SelectedIndex = EnglishOptionIndex;
@@ -36,18 +43,19 @@ namespace RiskGame.Views
             {
                 if (comboBox.SelectedIndex == SpanishOptionIndex)
                 {
-                    Strings.Culture = new CultureInfo("es");
+                    Strings.Culture = new CultureInfo(SpanishCultureName);
                 }
                 else if (comboBox.SelectedIndex == EnglishOptionIndex)
                 {
-                    Strings.Culture = new CultureInfo("en-US");
+                    Strings.Culture = new CultureInfo(EnglishCultureName);
                 }
             }
         }
 
         private void BackClick(object? sender, RoutedEventArgs routedEventArgs)
         {
-            if (Application.Current != null && Application.Current.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktopLifetime)
+            if (Application.Current != null
+                && Application.Current.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktopLifetime)
             {
                 MainWindow mainWindow = new MainWindow();
                 desktopLifetime.MainWindow = mainWindow;

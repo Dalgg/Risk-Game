@@ -150,6 +150,7 @@ namespace RiskGame.Views
 
         private void OnWindowLoaded(object? sender, RoutedEventArgs routedEventArgs)
         {
+            GameAudioService.PlayMatchMusic();
             GamepadService.ActionTriggered += OnGamepadAction;
             countdownTimer.Start();
             ReconnectButton.Focus();
@@ -318,6 +319,7 @@ namespace RiskGame.Views
             bool isValidRevision = boardState.MatchId == matchIdentifier && boardState.Revision >= latestRevision;
             if (!hasClosed && isValidRevision)
             {
+                PlaySoundForNewConquest(boardState);
                 latestRevision = boardState.Revision;
                 currentBoardState = boardState;
                 matchViewModel.Countdown.ApplySnapshot(boardState);
@@ -333,6 +335,19 @@ namespace RiskGame.Views
                 }
             }
             UpdateActionButtons();
+        }
+
+        private void PlaySoundForNewConquest(BoardState boardState)
+        {
+            if (currentBoardState != null)
+            {
+                int previousClaimedColumns = currentBoardState.Columns.Count(column => column.IsClaimed);
+                int updatedClaimedColumns = boardState.Columns.Count(column => column.IsClaimed);
+                if (updatedClaimedColumns > previousClaimedColumns)
+                {
+                    GameAudioService.PlayConquestSound();
+                }
+            }
         }
 
         private void OpenResultWindow(BoardState boardState)

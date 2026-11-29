@@ -79,6 +79,7 @@ namespace RiskGame.Views
 
         private void OnWindowLoaded(object? sender, RoutedEventArgs routedEventArgs)
         {
+            GameAudioService.PlayMenuMusic();
             if (ReturnButton.IsVisible)
             {
                 ReturnButton.Focus(NavigationMethod.Tab);

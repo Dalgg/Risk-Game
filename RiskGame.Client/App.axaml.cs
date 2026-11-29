@@ -32,6 +32,7 @@ namespace RiskGame
 
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktopLifetime)
             {
+                GameAudioService.Initialize();
                 desktopLifetime.Exit += OnApplicationExit;
                 SessionService.SessionExpired += OnSessionExpired;
                 desktopLifetime.MainWindow = new MainWindow
@@ -47,6 +48,7 @@ namespace RiskGame
         {
             isShuttingDown = true;
             SessionService.SessionExpired -= OnSessionExpired;
+            GameAudioService.Shutdown();
             GamepadFocusNavigator.Shutdown();
             GamepadService.Shutdown();
             SessionService.Logout();
@@ -73,6 +75,7 @@ namespace RiskGame
                 }
                 LoginWindow loginWindow = new LoginWindow(message, true);
                 desktopLifetime.MainWindow = loginWindow;
+                GameAudioService.PlayMenuMusic();
                 loginWindow.Show();
                 foreach (Window previousWindow in previousWindows)
                 {

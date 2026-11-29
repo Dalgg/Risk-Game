@@ -291,4 +291,9 @@
   <data name="MatchLeaveConfirmMessage" xml:space="preserve"><value>Leaving now counts as an abandonment and you will not be able to return to the original lobby.</value></data>
   <data name="MatchLeaveConfirmButton" xml:space="preserve"><value>YES, LEAVE</value></data>
   <data name="MatchLeaveCancelButton" xml:space="preserve"><value>KEEP PLAYING</value></data>
+  <data name="SettingsAudioLabel" xml:space="preserve"><value>Audio</value></data>
+  <data name="SettingsMusicEnabled" xml:space="preserve"><value>Enable music</value></data>
+  <data name="SettingsConquestSoundsEnabled" xml:space="preserve"><value>Enable column conquest sounds</value></data>
+  <data name="SettingsAudioSaved" xml:space="preserve"><value>Audio preferences saved.</value></data>
+  <data name="SettingsAudioSaveError" xml:space="preserve"><value>Could not save the audio preferences.</value></data>
 </root>
