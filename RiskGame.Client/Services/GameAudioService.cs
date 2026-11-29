@@ -15,6 +15,7 @@ namespace RiskGame.Services
         private const float MusicVolume = 0.25f;
         private const float ConquestVolume = 0.65f;
         private const ulong StartFrame = 0;
+        private static readonly object SyncRoot = new object();
         private static AudioPreferences preferences = new AudioPreferences();
         private static MaEngine? audioEngine;
         private static MaSound? musicSound;
@@ -27,11 +28,14 @@ namespace RiskGame.Services
 
         public static void Initialize()
         {
-            if (!isRunning)
+            lock (SyncRoot)
             {
-                preferences = new AudioSettingsStore().Load();
-                isRunning = true;
-                PlayMenuMusic();
+                if (!isRunning)
+                {
+                    preferences = new AudioSettingsStore().Load();
+                    isRunning = true;
+                    PlayMenuMusic();
+                }
             }
         }
 
@@ -47,32 +51,38 @@ namespace RiskGame.Services
 
         private static void SelectMusic(string musicPath)
         {
-            if (selectedMusicPath != musicPath)
+            lock (SyncRoot)
             {
-                if (musicSound != null)
+                if (selectedMusicPath != musicPath)
                 {
-                    musicSound.Dispose();
-                    musicSound = null;
+                    if (musicSound != null)
+                    {
+                        musicSound.Dispose();
+                        musicSound = null;
+                    }
+                    selectedMusicPath = musicPath;
+                    hasMusicFailure = false;
                 }
-                selectedMusicPath = musicPath;
-                hasMusicFailure = false;
+                RefreshMusic();
             }
-            RefreshMusic();
         }
 
         public static void ApplyPreferences(AudioPreferences audioPreferences)
         {
-            if (isRunning)
+            lock (SyncRoot)
             {
-                preferences = audioPreferences;
-                hasEngineFailure = false;
-                hasMusicFailure = false;
-                hasConquestFailure = false;
-                UpdateEnginePlayback();
-                RefreshMusic();
-                if (!preferences.ConquestSoundsEnabled && conquestSound != null)
+                if (isRunning && audioPreferences != null)
                 {
-                    LogAudioResult(conquestSound.Stop(), "Stop conquest sound");
+                    preferences = audioPreferences;
+                    hasEngineFailure = false;
+                    hasMusicFailure = false;
+                    hasConquestFailure = false;
+                    UpdateEnginePlayback();
+                    RefreshMusic();
+                    if (!preferences.ConquestSoundsEnabled && conquestSound != null)
+                    {
+                        LogAudioResult(conquestSound.Stop(), "Stop conquest sound");
+                    }
                 }
             }
         }
@@ -197,12 +207,15 @@ namespace RiskGame.Services
 
         public static void PlayConquestSound()
         {
-            bool canPlayConquest = isRunning && preferences.ConquestSoundsEnabled;
-            if (canPlayConquest && !hasConquestFailure)
+            lock (SyncRoot)
             {
-                if (EnsureEngine())
+                bool canPlayConquest = isRunning && preferences.ConquestSoundsEnabled;
+                if (canPlayConquest && !hasConquestFailure)
                 {
-                    StartConquestSound();
+                    if (EnsureEngine())
+                    {
+                        StartConquestSound();
+                    }
                 }
             }
         }
@@ -268,25 +281,29 @@ namespace RiskGame.Services
 
         public static void Shutdown()
         {
-            isRunning = false;
-            if (musicSound != null)
+            lock (SyncRoot)
             {
-                musicSound.Dispose();
-                musicSound = null;
+                isRunning = false;
+                if (musicSound != null)
+                {
+                    musicSound.Dispose();
+                    musicSound = null;
+                }
+                if (conquestSound != null)
+                {
+                    conquestSound.Dispose();
+                    conquestSound = null;
+                }
+                if (audioEngine != null)
+                {
+                    audioEngine.Dispose();
+                    audioEngine = null;
+                }
+                selectedMusicPath = MenuMusicPath;
+                hasEngineFailure = false;
+                hasMusicFailure = false;
+                hasConquestFailure = false;
             }
-            if (conquestSound != null)
-            {
-                conquestSound.Dispose();
-                conquestSound = null;
-            }
-            if (audioEngine != null)
-            {
-                audioEngine.Dispose();
-                audioEngine = null;
-            }
-            hasEngineFailure = false;
-            hasMusicFailure = false;
-            hasConquestFailure = false;
         }
     }
 }

@@ -1,10 +1,13 @@
 extern alias Client;
 
+using System;
 using System.IO;
+using System.Threading.Tasks;
 using RiskGame.Server.Tests.Builders;
 using Xunit;
 using AudioPreferences = Client::RiskGame.Services.AudioPreferences;
 using AudioSettingsStore = Client::RiskGame.Services.AudioSettingsStore;
+using GameAudioService = Client::RiskGame.Services.GameAudioService;
 using SettingsViewModel = Client::RiskGame.ViewModels.SettingsViewModel;
 using Strings = Client::RiskGame.Resources.Strings;
 
@@ -300,6 +303,40 @@ namespace RiskGame.Server.Tests
 
                 Assert.Equal(EnglishOptionIndex, setup.LanguageComboBox.SelectedIndex);
             });
+        }
+
+        [Fact]
+        public async Task GameAudioService_ConcurrentCalls_CompleteWithoutThrowing()
+        {
+            const int WorkerCount = 8;
+            const int IterationsPerWorker = 25;
+            Task[] workers = new Task[WorkerCount];
+
+            Exception? caughtException = await Record.ExceptionAsync(async () =>
+            {
+                for (int workerIndex = 0; workerIndex < WorkerCount; workerIndex++)
+                {
+                    workers[workerIndex] = Task.Run(() =>
+                    {
+                        for (int iteration = 0; iteration < IterationsPerWorker; iteration++)
+                        {
+                            GameAudioService.PlayMenuMusic();
+                            GameAudioService.PlayMatchMusic();
+                            GameAudioService.ApplyPreferences(new AudioPreferences
+                            {
+                                MusicEnabled = iteration % 2 == 0,
+                                ConquestSoundsEnabled = iteration % 2 != 0
+                            });
+                            GameAudioService.PlayConquestSound();
+                            GameAudioService.Shutdown();
+                        }
+                    });
+                }
+
+                await Task.WhenAll(workers);
+            });
+
+            Assert.Null(caughtException);
         }
     }
 }
