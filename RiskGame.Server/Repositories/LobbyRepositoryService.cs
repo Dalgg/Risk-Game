@@ -16,6 +16,22 @@ namespace RiskGame.Server.Services
         private const int MaxCodeGenerationAttempts = 10;
         private const int MinimumValidIdentifier = 1;
         private const int MinutesForExpiration = 30;
+        private const int NoFriends = 0;
+        private readonly Func<RiskGameContext> createContext;
+
+        public LobbyRepositoryService() : this(CreateDatabaseContext)
+        {
+        }
+
+        public LobbyRepositoryService(Func<RiskGameContext> createContext)
+        {
+            this.createContext = createContext;
+        }
+
+        private static RiskGameContext CreateDatabaseContext()
+        {
+            return new RiskGameContext();
+        }
 
         public virtual Lobby GetActiveLobbyByCode(string lobbyCode)
         {
@@ -28,11 +44,12 @@ namespace RiskGame.Server.Services
 
             try
             {
-                using (RiskGameContext databaseContext = new RiskGameContext())
+                using (RiskGameContext databaseContext = createContext())
                 {
                     Lobby? activeLobby = databaseContext.Lobbies
                         .AsNoTracking()
-                        .FirstOrDefault(lobbyEntity => lobbyEntity.LobbyCode == normalizedLobbyCode && lobbyEntity.ClosureDate == null);
+                        .FirstOrDefault(lobbyEntity => lobbyEntity.LobbyCode == normalizedLobbyCode
+                            && lobbyEntity.ClosureDate == null);
 
                     if (activeLobby == null)
                     {
@@ -52,7 +69,7 @@ namespace RiskGame.Server.Services
         {
             try
             {
-                using (RiskGameContext databaseContext = new RiskGameContext())
+                using (RiskGameContext databaseContext = createContext())
                 {
                     string generatedCode = GenerateUniqueLobbyCode(databaseContext);
                     Lobby newLobbyEntity = new Lobby
@@ -83,7 +100,7 @@ namespace RiskGame.Server.Services
         {
             try
             {
-                using RiskGameContext databaseContext = new RiskGameContext();
+                using RiskGameContext databaseContext = createContext();
                 Lobby? lobby = databaseContext.Lobbies.FirstOrDefault(
                     candidate => candidate.IdLobby == lobbyId && candidate.ClosureDate == null);
                 if (lobby == null)
@@ -108,7 +125,7 @@ namespace RiskGame.Server.Services
         {
             try
             {
-                using (RiskGameContext databaseContext = new RiskGameContext())
+                using (RiskGameContext databaseContext = createContext())
                 {
                     Match newMatchEntity = new Match
                     {
@@ -135,15 +152,12 @@ namespace RiskGame.Server.Services
 
         public List<User> GetAcceptedFriends(int userId)
         {
-            if (userId < MinimumValidIdentifier)
-            {
-                return new List<User>();
-            }
-
+            List<User> friends = new List<User>();
             try
             {
-                using (RiskGameContext databaseContext = new RiskGameContext())
+                if (userId >= MinimumValidIdentifier)
                 {
+                    using RiskGameContext databaseContext = createContext();
                     List<Friendship> friendshipList = databaseContext.Friendships
                         .AsNoTracking()
                         .Where(friendshipRecord =>
@@ -170,35 +184,33 @@ namespace RiskGame.Server.Services
                         }
                     }
 
-                    if (friendUserIds.Count == 0)
+                    if (friendUserIds.Count > NoFriends)
                     {
-                        return new List<User>();
+                        friends = databaseContext.Users
+                            .AsNoTracking()
+                            .Where(userEntity => friendUserIds.Contains(userEntity.IdUser))
+                            .ToList();
                     }
-
-                    List<User> friendUsers = databaseContext.Users
-                        .AsNoTracking()
-                        .Where(userEntity => friendUserIds.Contains(userEntity.IdUser))
-                        .ToList();
-
-                    return friendUsers;
                 }
             }
             catch (DbException databaseException)
             {
                 throw new DataOperationException("Could not query friends list from the database.", databaseException);
             }
+            return friends;
         }
 
         public void CreateLobbyInvitation(int lobbyId, int senderUserId, int recipientUserId)
         {
-            if (lobbyId < MinimumValidIdentifier || senderUserId < MinimumValidIdentifier || recipientUserId < MinimumValidIdentifier)
+            bool hasInvalidUsers = senderUserId < MinimumValidIdentifier || recipientUserId < MinimumValidIdentifier;
+            if (lobbyId < MinimumValidIdentifier || hasInvalidUsers)
             {
                 throw new ArgumentException("The invitation parameters must be positive identifiers.");
             }
 
             try
             {
-                using (RiskGameContext databaseContext = new RiskGameContext())
+                using (RiskGameContext databaseContext = createContext())
                 {
                     string uniqueInvitationCode = GenerateUniqueLobbyCode(databaseContext);
                     DateTime currentDateTime = DateTime.UtcNow;
