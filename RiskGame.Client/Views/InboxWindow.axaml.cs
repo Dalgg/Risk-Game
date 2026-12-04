@@ -27,7 +27,7 @@ namespace RiskGame.Views
             RefreshButton.Focus();
             if (DataContext is InboxViewModel inboxViewModel)
             {
-                inboxViewModel.RefreshCommand.Execute(null);
+                inboxViewModel.ReloadInbox();
             }
         }
 
@@ -60,6 +60,7 @@ namespace RiskGame.Views
             if (DataContext is InboxViewModel inboxViewModel)
             {
                 inboxViewModel.LobbyJoined -= OnLobbyJoined;
+                inboxViewModel.Deactivate();
             }
             base.OnClosed(eventArgs);
         }

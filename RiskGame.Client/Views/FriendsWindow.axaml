@@ -17,7 +17,7 @@
         <x:Double x:Key="AvatarSize">45</x:Double>
         <x:Double x:Key="StatusIndicatorSize">12</x:Double>
         <x:Double x:Key="ActionButtonWidth">150</x:Double>
-        <x:Double x:Key="RefreshButtonWidth">130</x:Double>
+        <x:Double x:Key="RefreshButtonWidth">150</x:Double>
         <x:Double x:Key="ActionButtonHeight">45</x:Double>
         <x:Double x:Key="ActionSpacing">15</x:Double>
         <x:Double x:Key="StatusSpacing">8</x:Double>
@@ -115,9 +115,12 @@
                 <Button Content="{x:Static res:Strings.FriendsAdd}" Command="{Binding SendRequestCommand}"
                         Background="{StaticResource AddButtonBackground}" Width="{StaticResource ActionButtonWidth}"
                             Height="{StaticResource ActionButtonHeight}" TabIndex="3" HotKey="Enter"/>
-                <Button x:Name="RefreshButton" Content="{x:Static res:Strings.ProfileRefresh}"
-                        Command="{Binding RefreshCommand}" Width="{StaticResource RefreshButtonWidth}"
-                            Height="{StaticResource ActionButtonHeight}" TabIndex="0"/>
+                <Button x:Name="RefreshButton"
+                        Width="{StaticResource RefreshButtonWidth}"
+                        Height="{StaticResource ActionButtonHeight}"
+                        Content="{Binding RefreshButtonLabel}"
+                        Command="{Binding RefreshCommand}"
+                        TabIndex="0" />
                 <Button Content="{x:Static res:Strings.ProfileBack}" Click="OnBackClick"
                     Background="{StaticResource BackButtonBackground}"
                         Width="{StaticResource ActionButtonWidth}" Height="{StaticResource ActionButtonHeight}"

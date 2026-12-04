@@ -298,4 +298,5 @@
   <data name="SettingsConquestSoundsEnabled" xml:space="preserve"><value>Habilitar sonidos de conquista</value></data>
   <data name="SettingsAudioSaved" xml:space="preserve"><value>Preferencias de audio guardadas.</value></data>
   <data name="SettingsAudioSaveError" xml:space="preserve"><value>No se pudieron guardar las preferencias de audio.</value></data>
+  <data name="RefreshCooldownFormat" xml:space="preserve"><value>{0} ({1} s)</value></data>
 </root>

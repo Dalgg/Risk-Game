@@ -25,6 +25,7 @@ namespace RiskGame.ViewModels
         private const int MaximumNicknameLength = 50;
         private const int NoRecentMatches = 0;
         private readonly SessionUser currentSessionUser;
+        private readonly RefreshCooldown refreshCooldown;
 
         [ObservableProperty]
         private string username;
@@ -86,8 +87,15 @@ namespace RiskGame.ViewModels
         private bool isLoading;
 
         public ProfileViewModel(SessionUser session)
+            : this(session, new RefreshCooldown())
+        {
+        }
+
+        public ProfileViewModel(SessionUser session, RefreshCooldown refreshCooldown)
         {
             currentSessionUser = session;
+            this.refreshCooldown = refreshCooldown;
+            this.refreshCooldown.StateChanged += HandleRefreshCooldownChanged;
             username = session.Username;
             Nickname = session.Nickname;
             EditedNickname = session.Nickname;
@@ -111,9 +119,31 @@ namespace RiskGame.ViewModels
         public ObservableCollection<ProfileMatchHistoryItem> RecentMatches { get; } =
             new ObservableCollection<ProfileMatchHistoryItem>();
 
-        private bool CanRetry()
+        public string RefreshButtonLabel => refreshCooldown.FormatButtonLabel(Strings.ProfileRefresh);
+
+        public void ReloadProfile()
+        {
+            if (!IsLoading)
+            {
+                IsLoading = true;
+                Task.Run(LoadProfile);
+            }
+        }
+
+        public void Deactivate()
+        {
+            refreshCooldown.StateChanged -= HandleRefreshCooldownChanged;
+            refreshCooldown.Stop();
+        }
+
+        private bool CanNavigate()
         {
             return !IsLoading;
+        }
+
+        private bool CanRetry()
+        {
+            return !IsLoading && !refreshCooldown.IsActive;
         }
 
         private bool CanEdit()
@@ -425,16 +455,18 @@ namespace RiskGame.ViewModels
             IsLoading = false;
         }
 
-        [RelayCommand(CanExecute = nameof(CanRetry))]
+        [RelayCommand(CanExecute = nameof(CanNavigate))]
         private void Back()
         {
+            Deactivate();
             ProfileNavigationService navigation = new ProfileNavigationService();
             navigation.ReturnToMenu();
         }
 
-        [RelayCommand(CanExecute = nameof(CanRetry))]
+        [RelayCommand(CanExecute = nameof(CanNavigate))]
         private void Logout()
         {
+            Deactivate();
             SessionService.Logout();
             ProfileNavigationService navigation = new ProfileNavigationService();
             navigation.ReturnToMenu();
@@ -443,8 +475,14 @@ namespace RiskGame.ViewModels
         [RelayCommand(CanExecute = nameof(CanRetry))]
         private void Retry()
         {
-            IsLoading = true;
-            Task.Run(LoadProfile);
+            refreshCooldown.Start();
+            ReloadProfile();
+        }
+
+        private void HandleRefreshCooldownChanged(object? sender, EventArgs eventArgs)
+        {
+            OnPropertyChanged(nameof(RefreshButtonLabel));
+            RetryCommand.NotifyCanExecuteChanged();
         }
     }
 }

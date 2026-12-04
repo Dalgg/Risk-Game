@@ -22,6 +22,7 @@ namespace RiskGame.ViewModels
         private const int EmptyRequestCount = 0;
         private const int InvitationTabIndex = 1;
         private readonly SessionUser currentSessionUser;
+        private readonly RefreshCooldown refreshCooldown;
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(CanNavigate))]
@@ -49,9 +50,18 @@ namespace RiskGame.ViewModels
         private string statusMessage = string.Empty;
 
         public InboxViewModel(SessionUser currentSessionUser)
+            : this(currentSessionUser, new RefreshCooldown())
+        {
+        }
+
+        public InboxViewModel(SessionUser currentSessionUser, RefreshCooldown refreshCooldown)
         {
             this.currentSessionUser = currentSessionUser;
+            this.refreshCooldown = refreshCooldown;
+            this.refreshCooldown.StateChanged += HandleRefreshCooldownChanged;
         }
+
+        public event EventHandler<LobbyJoinedEventArgs>? LobbyJoined;
 
         public ObservableCollection<PendingFriendRequest> Requests { get; } =
             new ObservableCollection<PendingFriendRequest>();
@@ -59,16 +69,28 @@ namespace RiskGame.ViewModels
         public ObservableCollection<PendingInvitation> Invitations { get; } =
             new ObservableCollection<PendingInvitation>();
 
-        public event EventHandler<LobbyJoinedEventArgs>? LobbyJoined;
-
         public bool CanNavigate => !IsBusy;
 
-        [RelayCommand(CanExecute = nameof(CanRefresh))]
-        private void Refresh()
+        public string RefreshButtonLabel => refreshCooldown.FormatButtonLabel(Strings.ProfileRefresh);
+
+        public void ReloadInbox()
         {
             IsBusy = true;
             StatusMessage = Strings.InboxLoading;
             Task.Run(LoadRequests);
+        }
+
+        public void Deactivate()
+        {
+            refreshCooldown.StateChanged -= HandleRefreshCooldownChanged;
+            refreshCooldown.Stop();
+        }
+
+        [RelayCommand(CanExecute = nameof(CanRefresh))]
+        private void Refresh()
+        {
+            refreshCooldown.Start();
+            ReloadInbox();
         }
 
         private void LoadRequests()
@@ -198,7 +220,7 @@ namespace RiskGame.ViewModels
                 else
                 {
                     RejectLobbyInvitation(invitationAction);
-                    Dispatcher.UIThread.Post(Refresh);
+                    Dispatcher.UIThread.Post(ReloadInbox);
                 }
             }
             catch (RpcException rpcException)
@@ -266,7 +288,7 @@ namespace RiskGame.ViewModels
             try
             {
                 SubmitReply(requestReply);
-                Dispatcher.UIThread.Post(Refresh);
+                Dispatcher.UIThread.Post(ReloadInbox);
             }
             catch (RpcException rpcException)
             {
@@ -306,7 +328,7 @@ namespace RiskGame.ViewModels
 
         private bool CanRefresh()
         {
-            return !IsBusy;
+            return !IsBusy && !refreshCooldown.IsActive;
         }
 
         private bool CanRespond()
@@ -316,6 +338,12 @@ namespace RiskGame.ViewModels
                 return !IsBusy && SelectedInvitation != null;
             }
             return !IsBusy && SelectedRequest != null;
+        }
+
+        private void HandleRefreshCooldownChanged(object? sender, EventArgs eventArgs)
+        {
+            OnPropertyChanged(nameof(RefreshButtonLabel));
+            RefreshCommand.NotifyCanExecuteChanged();
         }
     }
 }

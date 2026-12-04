@@ -581,5 +581,8 @@ namespace RiskGame.Resources
         public static string SettingsAudioSaveError =>
             ResourceManager.GetString("SettingsAudioSaveError", _resourceCulture);
 
+        public static string RefreshCooldownFormat =>
+            ResourceManager.GetString("RefreshCooldownFormat", _resourceCulture);
+
     }
 }

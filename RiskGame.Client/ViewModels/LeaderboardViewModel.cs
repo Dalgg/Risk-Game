@@ -19,6 +19,7 @@ namespace RiskGame.ViewModels
         private const int EmptyPlayerCount = 0;
         private readonly SessionUser session;
         private readonly LeaderboardNavigationService navigation;
+        private readonly RefreshCooldown refreshCooldown;
         private bool friendsOnly;
         private bool descending = true;
         private bool hasClosed;
@@ -37,16 +38,49 @@ namespace RiskGame.ViewModels
         private bool isLoading;
 
         public LeaderboardViewModel(SessionUser session, LeaderboardNavigationService navigation)
+            : this(session, navigation, new RefreshCooldown())
+        {
+        }
+
+        public LeaderboardViewModel(
+            SessionUser session,
+            LeaderboardNavigationService navigation,
+            RefreshCooldown refreshCooldown)
         {
             this.session = session;
             this.navigation = navigation;
+            this.refreshCooldown = refreshCooldown;
+            this.refreshCooldown.StateChanged += HandleRefreshCooldownChanged;
         }
 
         public ObservableCollection<ScoreEntry> Players { get; } = new ObservableCollection<ScoreEntry>();
 
+        public string RefreshButtonLabel => refreshCooldown.FormatButtonLabel(Strings.LeaderboardRefreshButton);
+
+        public void ReloadScores()
+        {
+            if (CanQuery())
+            {
+                IsLoading = true;
+                Players.Clear();
+                StatusMessage = Strings.LeaderboardLoadingLabel;
+                ScoreQuery request = new ScoreQuery
+                {
+                    TopLimit = TopPlayersLimit,
+                    FriendsOnly = friendsOnly,
+                    Descending = descending,
+                    UserId = session.IdUser,
+                    SessionToken = session.SessionToken
+                };
+                Task.Run(() => LoadScores(request));
+            }
+        }
+
         public void Deactivate()
         {
             hasClosed = true;
+            refreshCooldown.StateChanged -= HandleRefreshCooldownChanged;
+            refreshCooldown.Stop();
         }
 
         private bool CanQuery()
@@ -54,12 +88,17 @@ namespace RiskGame.ViewModels
             return !IsLoading && !hasClosed;
         }
 
+        private bool CanRefresh()
+        {
+            return CanQuery() && !refreshCooldown.IsActive;
+        }
+
         [RelayCommand(CanExecute = nameof(CanQuery))]
         private void Global()
         {
             friendsOnly = false;
             ScopeLabel = Strings.LeaderboardGlobalButton;
-            Refresh();
+            ReloadScores();
         }
 
         [RelayCommand(CanExecute = nameof(CanQuery))]
@@ -67,31 +106,21 @@ namespace RiskGame.ViewModels
         {
             friendsOnly = true;
             ScopeLabel = Strings.LeaderboardFriendsButton;
-            Refresh();
+            ReloadScores();
         }
 
         [RelayCommand(CanExecute = nameof(CanQuery))]
         private void Sort()
         {
             descending = !descending;
-            Refresh();
+            ReloadScores();
         }
 
-        [RelayCommand(CanExecute = nameof(CanQuery))]
+        [RelayCommand(CanExecute = nameof(CanRefresh))]
         private void Refresh()
         {
-            IsLoading = true;
-            Players.Clear();
-            StatusMessage = Strings.LeaderboardLoadingLabel;
-            ScoreQuery request = new ScoreQuery
-            {
-                TopLimit = TopPlayersLimit,
-                FriendsOnly = friendsOnly,
-                Descending = descending,
-                UserId = session.IdUser,
-                SessionToken = session.SessionToken
-            };
-            Task.Run(() => LoadScores(request));
+            refreshCooldown.Start();
+            ReloadScores();
         }
 
         [RelayCommand]
@@ -156,6 +185,12 @@ namespace RiskGame.ViewModels
                     StatusMessage = Strings.LeaderboardErrorDatabase;
                 }
             }
+        }
+
+        private void HandleRefreshCooldownChanged(object? sender, EventArgs eventArgs)
+        {
+            OnPropertyChanged(nameof(RefreshButtonLabel));
+            RefreshCommand.NotifyCanExecuteChanged();
         }
     }
 }

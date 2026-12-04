@@ -152,8 +152,10 @@
                 </Border>
                 <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap"
                            Foreground="{StaticResource ScoreboardAccentBrush}" />
-                <Button x:Name="RefreshButton" Content="{x:Static res:Strings.ProfileRefresh}"
-                        Command="{Binding RetryCommand}" HorizontalAlignment="Right" />
+                <Button x:Name="RefreshButton"
+                        HorizontalAlignment="Right"
+                        Content="{Binding RefreshButtonLabel}"
+                        Command="{Binding RetryCommand}" />
                 <Grid ColumnDefinitions="*,*">
                     <Button Content="{x:Static res:Strings.ProfileBack}" Command="{Binding BackCommand}"
                             Classes="ScoreboardAction" HotKey="Escape" HorizontalAlignment="Stretch" />

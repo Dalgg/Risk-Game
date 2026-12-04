@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -21,6 +22,7 @@ namespace RiskGame.ViewModels
         private const int RequestTimeoutSeconds = 10;
         private const int EmptyFriendsCount = 0;
         private readonly SessionUser currentSessionUser;
+        private readonly RefreshCooldown refreshCooldown;
 
         [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(RefreshCommand))]
@@ -37,11 +39,20 @@ namespace RiskGame.ViewModels
         private string targetUsername = string.Empty;
 
         public FriendsViewModel(SessionUser currentSessionUser)
+            : this(currentSessionUser, new RefreshCooldown())
+        {
+        }
+
+        public FriendsViewModel(SessionUser currentSessionUser, RefreshCooldown refreshCooldown)
         {
             this.currentSessionUser = currentSessionUser;
+            this.refreshCooldown = refreshCooldown;
+            this.refreshCooldown.StateChanged += HandleRefreshCooldownChanged;
         }
 
         public ObservableCollection<FriendListItem> Friends { get; } = new ObservableCollection<FriendListItem>();
+
+        public string RefreshButtonLabel => refreshCooldown.FormatButtonLabel(Strings.ProfileRefresh);
 
         public static List<FriendSummary> GetFriends()
         {
@@ -55,7 +66,7 @@ namespace RiskGame.ViewModels
                 GrpcChannel grpcChannel = GrpcChannelProvider.GetChannel();
                 Lobby.LobbyClient lobbyClient = new Lobby.LobbyClient(grpcChannel);
                 FriendSummaryList friendSummaryList = lobbyClient.GetFriends(friendsRequest,
-                    deadline: System.DateTime.UtcNow.AddSeconds(RequestTimeoutSeconds));
+                    deadline: DateTime.UtcNow.AddSeconds(RequestTimeoutSeconds));
                 return friendSummaryList.Friends.ToList();
             }
             catch (RpcException rpcException)
@@ -64,13 +75,28 @@ namespace RiskGame.ViewModels
             }
         }
 
-        [RelayCommand(CanExecute = nameof(CanRequest))]
+        public void ReloadFriends()
+        {
+            if (!IsBusy)
+            {
+                IsBusy = true;
+                ShowEmptyMessage = false;
+                StatusMessage = Strings.FriendsLoading;
+                Task.Run(LoadFriends);
+            }
+        }
+
+        public void Deactivate()
+        {
+            refreshCooldown.StateChanged -= HandleRefreshCooldownChanged;
+            refreshCooldown.Stop();
+        }
+
+        [RelayCommand(CanExecute = nameof(CanRefresh))]
         private void Refresh()
         {
-            IsBusy = true;
-            ShowEmptyMessage = false;
-            StatusMessage = Strings.FriendsLoading;
-            Task.Run(LoadFriends);
+            refreshCooldown.Start();
+            ReloadFriends();
         }
 
         private void LoadFriends()
@@ -182,9 +208,20 @@ namespace RiskGame.ViewModels
             IsBusy = false;
         }
 
+        private bool CanRefresh()
+        {
+            return !IsBusy && !refreshCooldown.IsActive;
+        }
+
         private bool CanRequest()
         {
             return !IsBusy;
+        }
+
+        private void HandleRefreshCooldownChanged(object? sender, EventArgs eventArgs)
+        {
+            OnPropertyChanged(nameof(RefreshButtonLabel));
+            RefreshCommand.NotifyCanExecuteChanged();
         }
     }
 }

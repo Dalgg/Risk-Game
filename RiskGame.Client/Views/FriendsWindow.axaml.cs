@@ -1,3 +1,4 @@
+using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -19,12 +20,21 @@ namespace RiskGame.Views
             }
         }
 
+        protected override void OnClosed(EventArgs eventArgs)
+        {
+            if (DataContext is FriendsViewModel friendsViewModel)
+            {
+                friendsViewModel.Deactivate();
+            }
+            base.OnClosed(eventArgs);
+        }
+
         private void OnWindowLoaded(object? sender, RoutedEventArgs routedEventArgs)
         {
             RefreshButton.Focus();
             if (DataContext is FriendsViewModel friendsViewModel)
             {
-                friendsViewModel.RefreshCommand.Execute(null);
+                friendsViewModel.ReloadFriends();
             }
         }
 

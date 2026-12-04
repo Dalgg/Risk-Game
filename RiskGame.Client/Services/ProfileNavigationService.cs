@@ -22,7 +22,7 @@ namespace RiskGame.Services
                     refreshButton.Focus();
                 }
 
-                profileViewModel.RetryCommand.Execute(null);
+                profileViewModel.ReloadProfile();
             }
         }
 

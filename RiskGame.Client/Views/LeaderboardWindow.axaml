@@ -44,7 +44,7 @@
                     TabIndex="2" />
             <Button x:Name="RefreshButton"
                     Classes="ScoreboardAction"
-                    Content="{x:Static res:Strings.LeaderboardRefreshButton}"
+                    Content="{Binding RefreshButtonLabel}"
                     Command="{Binding RefreshCommand}"
                     TabIndex="3"
                     IsDefault="True" />

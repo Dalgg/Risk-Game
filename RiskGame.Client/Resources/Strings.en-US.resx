@@ -296,4 +296,5 @@
   <data name="SettingsConquestSoundsEnabled" xml:space="preserve"><value>Enable column conquest sounds</value></data>
   <data name="SettingsAudioSaved" xml:space="preserve"><value>Audio preferences saved.</value></data>
   <data name="SettingsAudioSaveError" xml:space="preserve"><value>Could not save the audio preferences.</value></data>
+  <data name="RefreshCooldownFormat" xml:space="preserve"><value>{0} ({1} s)</value></data>
 </root>

@@ -17,7 +17,7 @@ namespace RiskGame.Services
                 LeaderboardViewModel leaderboardViewModel = new LeaderboardViewModel(session, this);
                 LeaderboardWindow leaderboardWindow = new LeaderboardWindow { DataContext = leaderboardViewModel };
                 ChangeWindow(leaderboardWindow);
-                leaderboardViewModel.RefreshCommand.Execute(null);
+                leaderboardViewModel.ReloadScores();
             }
             else
             {
