@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using RiskGame.Exceptions;
 using RiskGame.Models;
+using RiskGame.Services;
 
 namespace RiskGame.Server.Services
 {
@@ -63,6 +64,11 @@ namespace RiskGame.Server.Services
             {
                 throw new DataOperationException("Could not query the lobby from the database.", databaseException);
             }
+            catch (InvalidOperationException invalidOperationException)
+            {
+                JsonLogger.Error(invalidOperationException, "Database operation failed while querying the lobby.");
+                throw new DataOperationException("Could not query the lobby from the database.", invalidOperationException);
+            }
         }
 
         public virtual Lobby CreateLobbyInDatabase(string rulesVariantName, int turnDurationSeconds)
@@ -94,6 +100,11 @@ namespace RiskGame.Server.Services
             {
                 throw new DataOperationException("Could not connect to the database to create the lobby.", databaseException);
             }
+            catch (InvalidOperationException invalidOperationException)
+            {
+                JsonLogger.Error(invalidOperationException, "Database operation failed while creating the lobby.");
+                throw new DataOperationException("Could not create the lobby in the database.", invalidOperationException);
+            }
         }
 
         public virtual void UpdateRules(int lobbyId, string rulesVariantName, int turnDurationSeconds)
@@ -118,6 +129,11 @@ namespace RiskGame.Server.Services
             catch (DbException databaseException)
             {
                 throw new DataOperationException("Could not connect to save lobby settings.", databaseException);
+            }
+            catch (InvalidOperationException invalidOperationException)
+            {
+                JsonLogger.Error(invalidOperationException, "Database operation failed while saving lobby settings.");
+                throw new DataOperationException("Could not save lobby settings.", invalidOperationException);
             }
         }
 
@@ -147,6 +163,11 @@ namespace RiskGame.Server.Services
             catch (DbException databaseException)
             {
                 throw new DataOperationException("Could not connect to the database to create the match.", databaseException);
+            }
+            catch (InvalidOperationException invalidOperationException)
+            {
+                JsonLogger.Error(invalidOperationException, "Database operation failed while creating the match.");
+                throw new DataOperationException("Could not create the match in the database.", invalidOperationException);
             }
         }
 
@@ -197,6 +218,11 @@ namespace RiskGame.Server.Services
             {
                 throw new DataOperationException("Could not query friends list from the database.", databaseException);
             }
+            catch (InvalidOperationException invalidOperationException)
+            {
+                JsonLogger.Error(invalidOperationException, "Database operation failed while querying the friends list.");
+                throw new DataOperationException("Could not query friends list from the database.", invalidOperationException);
+            }
             return friends;
         }
 
@@ -238,6 +264,11 @@ namespace RiskGame.Server.Services
             catch (DbException databaseException)
             {
                 throw new DataOperationException("Could not connect to the database to create the lobby invitation.", databaseException);
+            }
+            catch (InvalidOperationException invalidOperationException)
+            {
+                JsonLogger.Error(invalidOperationException, "Database operation failed while creating the lobby invitation.");
+                throw new DataOperationException("Could not create the lobby invitation in the database.", invalidOperationException);
             }
         }
 

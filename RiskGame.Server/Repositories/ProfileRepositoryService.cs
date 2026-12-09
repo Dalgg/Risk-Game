@@ -37,6 +37,11 @@ namespace RiskGame.Server.Services
             {
                 throw new DataOperationException("Could not retrieve the player profile.", databaseException);
             }
+            catch (InvalidOperationException invalidOperationException)
+            {
+                JsonLogger.Error(invalidOperationException, "Invalid database operation while retrieving the player profile.");
+                throw new DataOperationException("Could not retrieve the player profile.", invalidOperationException);
+            }
         }
 
         public UserProfile UpdateNickname(int userId, string nickname)
@@ -58,6 +63,11 @@ namespace RiskGame.Server.Services
             {
                 throw new DataOperationException("Could not connect to save the nickname.", databaseException);
             }
+            catch (InvalidOperationException invalidOperationException)
+            {
+                JsonLogger.Error(invalidOperationException, "Invalid database operation while saving the nickname.");
+                throw new DataOperationException("Could not save the nickname.", invalidOperationException);
+            }
         }
 
         public UserProfile UpdateAvatar(int userId, string avatarReference)
@@ -78,6 +88,11 @@ namespace RiskGame.Server.Services
             catch (DbException databaseException)
             {
                 throw new DataOperationException("Could not connect to save the avatar.", databaseException);
+            }
+            catch (InvalidOperationException invalidOperationException)
+            {
+                JsonLogger.Error(invalidOperationException, "Invalid database operation while saving the profile avatar.");
+                throw new DataOperationException("Could not save the profile avatar.", invalidOperationException);
             }
         }
 
@@ -110,6 +125,11 @@ namespace RiskGame.Server.Services
             catch (DbException databaseException)
             {
                 throw new DataOperationException("Could not connect to save the new password.", databaseException);
+            }
+            catch (InvalidOperationException invalidOperationException)
+            {
+                JsonLogger.Error(invalidOperationException, "Invalid database operation while saving the new password.");
+                throw new DataOperationException("Could not save the new password.", invalidOperationException);
             }
         }
 

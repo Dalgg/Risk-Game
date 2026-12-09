@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using RiskGame.Contracts.Match;
 using RiskGame.Exceptions;
 using RiskGame.Models;
+using RiskGame.Services;
 
 namespace RiskGame.Server.Services
 {
@@ -48,6 +49,11 @@ namespace RiskGame.Server.Services
             catch (DbException databaseException)
             {
                 throw new DataOperationException("Could not access the match results database.", databaseException);
+            }
+            catch (InvalidOperationException invalidOperationException)
+            {
+                JsonLogger.Error(invalidOperationException, "Invalid database operation while saving the completed match.");
+                throw new DataOperationException("Could not save the completed match.", invalidOperationException);
             }
         }
 
