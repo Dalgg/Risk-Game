@@ -1,0 +1,356 @@
+name: Release Multiplatform Installers
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: Run Automated Test Suite (.NET 10)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Run tests
+        run: dotnet test RiskGame.Server.Tests/RiskGame.Server.Tests.csproj -c Release --verbosity minimal
+
+  build-linux:
+    name: Build Linux (AppImage, .deb & Server)
+    needs: [test]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfuse2 file
+      - name: Publish Client & Server (linux-x64, self-contained)
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          if ! echo "$VER" | grep -Eq '^[0-9]+\.[0-9]+'; then VER="1.0.0"; fi
+          dotnet publish RiskGame.Client/RiskGame.Client.csproj \
+            -c Release -r linux-x64 --self-contained true \
+            -p:DebugType=none -p:DebugSymbols=false -p:Version="$VER" \
+            -o publish/client-linux-x64
+          dotnet publish RiskGame.Server/RiskGame.Server.csproj \
+            -c Release -r linux-x64 --self-contained true \
+            -p:DebugType=none -p:DebugSymbols=false -p:Version="$VER" \
+            -o publish/server-linux-x64
+          cp RiskGame.Client/appsettings.example.json publish/client-linux-x64/appsettings.local.json
+          cp RiskGame.Client/appsettings.example.json publish/client-linux-x64/appsettings.example.json
+          cp RiskGame.Server/appsettings.example.json publish/server-linux-x64/appsettings.example.json
+      - name: Verify critical runtime files (linux-x64)
+        run: |
+          for f in \
+            publish/client-linux-x64/RiskGame.Client \
+            publish/client-linux-x64/Assets/Audio/Music/menuSong.mp3 \
+            publish/client-linux-x64/Assets/Audio/Music/matchSong.mp3 \
+            publish/client-linux-x64/Assets/Audio/Effects/sonidoConquista.wav \
+            publish/client-linux-x64/libSkiaSharp.so \
+            publish/client-linux-x64/libminiaudioex.so \
+            publish/client-linux-x64/appsettings.local.json \
+            publish/server-linux-x64/RiskGame.Server \
+            publish/server-linux-x64/appsettings.example.json; do
+            test -f "$f" || { echo "ERROR: Missing required file: $f" >&2; exit 1; }
+          done
+          chmod +x publish/client-linux-x64/RiskGame.Client publish/server-linux-x64/RiskGame.Server
+          echo "Verified all critical linux-x64 runtime files."
+      - name: Build Debian/Ubuntu (.deb) package
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          if ! echo "$VER" | grep -Eq '^[0-9]+\.[0-9]+'; then VER="1.0.0"; fi
+          DEB_DIR="pkg/risk-challenge_${VER}_amd64"
+          mkdir -p "$DEB_DIR/DEBIAN" \
+                   "$DEB_DIR/opt/risk-challenge" \
+                   "$DEB_DIR/usr/bin" \
+                   "$DEB_DIR/usr/share/applications" \
+                   "$DEB_DIR/usr/share/icons/hicolor/256x256/apps"
+          cp -r publish/client-linux-x64/* "$DEB_DIR/opt/risk-challenge/"
+          cat > "$DEB_DIR/usr/bin/risk-challenge" <<'EOF'
+          #!/bin/sh
+          DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/RiskGame"
+          mkdir -p "$DATA_DIR"
+          cd "$DATA_DIR" || exit 1
+          exec /opt/risk-challenge/RiskGame.Client "$@"
+          EOF
+          chmod 0755 "$DEB_DIR/usr/bin/risk-challenge"
+          cp packaging/linux/risk-challenge.desktop "$DEB_DIR/usr/share/applications/risk-challenge.desktop"
+          cp RiskGame.Client/Assets/trophy.png "$DEB_DIR/usr/share/icons/hicolor/256x256/apps/risk-challenge.png"
+          printf '%s\n' \
+            "Package: risk-challenge" \
+            "Version: ${VER}" \
+            "Section: games" \
+            "Priority: optional" \
+            "Architecture: amd64" \
+            "Depends: libfontconfig1, libx11-6, libice6, libsm6, libasound2t64 | libasound2, ca-certificates" \
+            "Maintainer: Risk Challenge Team <noreply@github.com>" \
+            "Description: Risk Challenge - Multiplayer Can't Stop Desktop Game" \
+            " Self-contained .NET 10 / Avalonia desktop client for Risk Challenge." \
+            > "$DEB_DIR/DEBIAN/control"
+          chmod 0755 "$DEB_DIR/DEBIAN"
+          dpkg-deb --root-owner-group --build "$DEB_DIR" RiskChallenge-linux-x64.deb
+      - name: Build Universal Linux AppImage
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p AppDir/usr/lib/risk-challenge
+          cp -r publish/client-linux-x64/* AppDir/usr/lib/risk-challenge/
+          cp packaging/linux/risk-challenge.desktop AppDir/risk-challenge.desktop
+          cp RiskGame.Client/Assets/trophy.png AppDir/risk-challenge.png
+          cp RiskGame.Client/Assets/trophy.png AppDir/.DirIcon
+          cat > AppDir/AppRun <<'EOF'
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "$0")")"
+          DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/RiskGame"
+          mkdir -p "$DATA_DIR"
+          cd "$DATA_DIR" || exit 1
+          exec "$HERE/usr/lib/risk-challenge/RiskGame.Client" "$@"
+          EOF
+          chmod 0755 AppDir/AppRun
+          curl -fsSL --retry 5 --retry-all-errors \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -o appimagetool-x86_64.AppImage \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool-x86_64.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 ./appimagetool-x86_64.AppImage AppDir RiskChallenge-linux-x64.AppImage
+          chmod +x RiskChallenge-linux-x64.AppImage
+      - name: Pack Linux Server tarball
+        run: |
+          tar -czf RiskChallenge-Server-linux-x64.tar.gz -C publish server-linux-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: |
+            RiskChallenge-linux-x64.AppImage
+            RiskChallenge-linux-x64.deb
+            RiskChallenge-Server-linux-x64.tar.gz
+
+  build-macos:
+    name: Build macOS (arm64 & x64 .dmg)
+    needs: [test]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build self-contained .app & .dmg for arm64 and x64
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          if ! echo "$VER" | grep -Eq '^[0-9]+\.[0-9]+'; then VER="1.0.0"; fi
+
+          # Generate macOS AppIcon.icns once from trophy.png
+          mkdir -p AppIcon.iconset
+          sips -z 16 16     RiskGame.Client/Assets/trophy.png --out AppIcon.iconset/icon_16x16.png
+          sips -z 32 32     RiskGame.Client/Assets/trophy.png --out AppIcon.iconset/icon_16x16@2x.png
+          sips -z 32 32     RiskGame.Client/Assets/trophy.png --out AppIcon.iconset/icon_32x32.png
+          sips -z 64 64     RiskGame.Client/Assets/trophy.png --out AppIcon.iconset/icon_32x32@2x.png
+          sips -z 128 128   RiskGame.Client/Assets/trophy.png --out AppIcon.iconset/icon_128x128.png
+          sips -z 256 256   RiskGame.Client/Assets/trophy.png --out AppIcon.iconset/icon_128x128@2x.png
+          sips -z 256 256   RiskGame.Client/Assets/trophy.png --out AppIcon.iconset/icon_256x256.png
+          sips -z 512 512   RiskGame.Client/Assets/trophy.png --out AppIcon.iconset/icon_256x256@2x.png
+          sips -z 512 512   RiskGame.Client/Assets/trophy.png --out AppIcon.iconset/icon_512x512.png
+          sips -z 1024 1024 RiskGame.Client/Assets/trophy.png --out AppIcon.iconset/icon_512x512@2x.png
+          iconutil -c icns AppIcon.iconset -o AppIcon.icns
+
+          for RID in osx-arm64 osx-x64; do
+            ARCH_LABEL="${RID#osx-}"
+            dotnet publish RiskGame.Client/RiskGame.Client.csproj \
+              -c Release -r "$RID" --self-contained true \
+              -p:DebugType=none -p:DebugSymbols=false -p:Version="$VER" \
+              -o "publish/client-$RID"
+            cp RiskGame.Client/appsettings.example.json "publish/client-$RID/appsettings.local.json"
+            cp RiskGame.Client/appsettings.example.json "publish/client-$RID/appsettings.example.json"
+
+            for f in \
+              "publish/client-$RID/RiskGame.Client" \
+              "publish/client-$RID/Assets/Audio/Music/menuSong.mp3" \
+              "publish/client-$RID/Assets/Audio/Music/matchSong.mp3" \
+              "publish/client-$RID/Assets/Audio/Effects/sonidoConquista.wav" \
+              "publish/client-$RID/libminiaudioex.dylib" \
+              "publish/client-$RID/appsettings.local.json"; do
+              test -f "$f" || { echo "ERROR: Missing required file ($RID): $f" >&2; exit 1; }
+            done
+
+            APP_BUNDLE="pkg-$RID/Risk Challenge.app"
+            mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
+            cp packaging/macos/Info.plist "$APP_BUNDLE/Contents/Info.plist"
+            /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VER" "$APP_BUNDLE/Contents/Info.plist"
+            /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $VER" "$APP_BUNDLE/Contents/Info.plist"
+            cp AppIcon.icns "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
+            cp -R "publish/client-$RID/"* "$APP_BUNDLE/Contents/MacOS/"
+            chmod +x "$APP_BUNDLE/Contents/MacOS/RiskGame.Client"
+
+            cat > "$APP_BUNDLE/Contents/MacOS/RiskChallengeLauncher" <<'EOF'
+          #!/bin/sh
+          BUNDLE_MACOS="$(cd "$(dirname "$0")" && pwd)"
+          DATA_DIR="$HOME/Library/Application Support/RiskGame"
+          mkdir -p "$DATA_DIR"
+          cd "$DATA_DIR" || exit 1
+          exec "$BUNDLE_MACOS/RiskGame.Client" "$@"
+          EOF
+            chmod 0755 "$APP_BUNDLE/Contents/MacOS/RiskChallengeLauncher"
+
+            codesign --force --deep --sign - "$APP_BUNDLE"
+            mkdir -p "dmg_stage-$RID"
+            cp -R "$APP_BUNDLE" "dmg_stage-$RID/"
+            ln -s /Applications "dmg_stage-$RID/Applications"
+            hdiutil create -volname "Risk Challenge" -srcfolder "dmg_stage-$RID" -ov -format UDZO "RiskChallenge-macos-${ARCH_LABEL}.dmg"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: |
+            RiskChallenge-macos-arm64.dmg
+            RiskChallenge-macos-x64.dmg
+
+  build-windows:
+    name: Build Windows (Setup .exe, Portable & Server)
+    needs: [test]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publish Client & Server (win-x64, self-contained)
+        shell: pwsh
+        run: |
+          $ver = if ($env:GITHUB_REF_NAME -match '^v([0-9]+\.[0-9]+.*)$') { $Matches[1] } else { "1.0.0" }
+          dotnet publish RiskGame.Client/RiskGame.Client.csproj `
+            -c Release -r win-x64 --self-contained true `
+            -p:DebugType=none -p:DebugSymbols=false -p:Version=$ver `
+            -o pkg\RiskChallenge-windows-x64
+          dotnet publish RiskGame.Server/RiskGame.Server.csproj `
+            -c Release -r win-x64 --self-contained true `
+            -p:DebugType=none -p:DebugSymbols=false -p:Version=$ver `
+            -o pkg\RiskChallenge-Server-windows-x64
+          Copy-Item -Force RiskGame.Client\appsettings.example.json pkg\RiskChallenge-windows-x64\appsettings.local.json
+          Copy-Item -Force RiskGame.Client\appsettings.example.json pkg\RiskChallenge-windows-x64\appsettings.example.json
+          Copy-Item -Force RiskGame.Server\appsettings.example.json pkg\RiskChallenge-Server-windows-x64\appsettings.example.json
+      - name: Verify critical runtime files (win-x64)
+        shell: pwsh
+        run: |
+          $required = @(
+            "pkg\RiskChallenge-windows-x64\RiskGame.Client.exe",
+            "pkg\RiskChallenge-windows-x64\Assets\Audio\Music\menuSong.mp3",
+            "pkg\RiskChallenge-windows-x64\Assets\Audio\Music\matchSong.mp3",
+            "pkg\RiskChallenge-windows-x64\Assets\Audio\Effects\sonidoConquista.wav",
+            "pkg\RiskChallenge-windows-x64\miniaudioex.dll",
+            "pkg\RiskChallenge-windows-x64\appsettings.local.json",
+            "pkg\RiskChallenge-Server-windows-x64\RiskGame.Server.exe",
+            "pkg\RiskChallenge-Server-windows-x64\appsettings.example.json"
+          )
+          foreach ($f in $required) {
+            if (-not (Test-Path $f)) { throw "ERROR: Missing required file: $f" }
+          }
+          Write-Host "Verified all critical win-x64 runtime files."
+      - name: Create Portable & Server ZIPs
+        shell: pwsh
+        run: |
+          Compress-Archive -Path pkg\RiskChallenge-windows-x64 -DestinationPath RiskChallenge-windows-x64-portable.zip -Force
+          Compress-Archive -Path pkg\RiskChallenge-Server-windows-x64 -DestinationPath RiskChallenge-Server-windows-x64.zip -Force
+      - name: Build Windows Installer (Setup .exe via Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          $ver = if ($env:GITHUB_REF_NAME -match '^v([0-9]+\.[0-9]+.*)$') { $Matches[1] } else { "1.0.0" }
+          New-Item -ItemType Directory -Force -Path dist-installers | Out-Null
+          & $iscc "/DMyAppVersion=$ver" "packaging\windows\installer.iss"
+          Move-Item -Force dist-installers\RiskChallenge-Setup-windows-x64.exe .\RiskChallenge-Setup-windows-x64.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: |
+            RiskChallenge-Setup-windows-x64.exe
+            RiskChallenge-windows-x64-portable.zip
+            RiskChallenge-Server-windows-x64.zip
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-linux, build-macos, build-windows]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Verify all 8 release files exist & generate SHA256SUMS.txt
+        run: |
+          ls -lh artifacts
+          for f in \
+            RiskChallenge-Setup-windows-x64.exe \
+            RiskChallenge-windows-x64-portable.zip \
+            RiskChallenge-macos-arm64.dmg \
+            RiskChallenge-macos-x64.dmg \
+            RiskChallenge-linux-x64.AppImage \
+            RiskChallenge-linux-x64.deb \
+            RiskChallenge-Server-linux-x64.tar.gz \
+            RiskChallenge-Server-windows-x64.zip; do
+            test -s "artifacts/$f" || { echo "Missing release asset: $f" >&2; exit 1; }
+          done
+          (cd artifacts && sha256sum \
+            RiskChallenge-Setup-windows-x64.exe \
+            RiskChallenge-windows-x64-portable.zip \
+            RiskChallenge-macos-arm64.dmg \
+            RiskChallenge-macos-x64.dmg \
+            RiskChallenge-linux-x64.AppImage \
+            RiskChallenge-linux-x64.deb \
+            RiskChallenge-Server-linux-x64.tar.gz \
+            RiskChallenge-Server-windows-x64.zip > SHA256SUMS.txt)
+          cat artifacts/SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: "Risk Challenge ${{ github.ref_name }}"
+          make_latest: true
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          body: |
+            ### Descarga directa por Sistema Operativo (Sin instalar .NET)
+
+            | Sistema | Instalador / Paquete | Instrucciones |
+            |---|---|---|
+            | **Windows (x64)** | [Instalador (.exe)](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/RiskChallenge-Setup-windows-x64.exe) · [Portable (.zip)](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/RiskChallenge-windows-x64-portable.zip) | Doble clic → Siguiente → Instalar |
+            | **macOS (Apple Silicon)** | [Instalador (.dmg arm64)](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/RiskChallenge-macos-arm64.dmg) | Arrastrar a Aplicaciones *(si macOS bloquea: `xattr -cr "/Applications/Risk Challenge.app"`)* |
+            | **macOS (Intel)** | [Instalador (.dmg x64)](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/RiskChallenge-macos-x64.dmg) | Arrastrar a Aplicaciones |
+            | **Linux (Universal)** | [AppImage](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/RiskChallenge-linux-x64.AppImage) | `chmod +x RiskChallenge-linux-x64.AppImage && ./RiskChallenge-linux-x64.AppImage` |
+            | **Linux (Debian / Ubuntu)** | [Paquete (.deb)](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/RiskChallenge-linux-x64.deb) | `sudo apt install ./RiskChallenge-linux-x64.deb` |
+
+            ### Servidor dedicado (`RiskGame.Server` · gRPC `:5050` + SQL Server)
+            - **Linux (x64):** [RiskChallenge-Server-linux-x64.tar.gz](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/RiskChallenge-Server-linux-x64.tar.gz)
+            - **Windows (x64):** [RiskChallenge-Server-windows-x64.zip](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/RiskChallenge-Server-windows-x64.zip)
+
+            > **Configuración rápida:**
+            > - **Cliente:** para apuntar a un servidor distinto de `http://localhost:5050`, crea/edita `appsettings.local.json` con `GrpcServerUrl` en:
+            >   - Linux: `~/.local/share/RiskGame/appsettings.local.json`
+            >   - macOS: `~/Library/Application Support/RiskGame/appsettings.local.json`
+            >   - Windows: `%LOCALAPPDATA%\RiskGame\appsettings.local.json` (o en la carpeta de instalación).
+            > - **Servidor:** renombra `appsettings.example.json` a `appsettings.local.json` (o define la variable `RISKGAME_DB_CONNECTION`) con tu cadena de conexión a SQL Server antes de ejecutar `RiskGame.Server`.
+          files: |
+            artifacts/RiskChallenge-Setup-windows-x64.exe
+            artifacts/RiskChallenge-windows-x64-portable.zip
+            artifacts/RiskChallenge-macos-arm64.dmg
+            artifacts/RiskChallenge-macos-x64.dmg
+            artifacts/RiskChallenge-linux-x64.AppImage
+            artifacts/RiskChallenge-linux-x64.deb
+            artifacts/RiskChallenge-Server-linux-x64.tar.gz
+            artifacts/RiskChallenge-Server-windows-x64.zip
+            artifacts/SHA256SUMS.txt

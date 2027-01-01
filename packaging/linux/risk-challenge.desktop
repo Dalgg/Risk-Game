@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Risk Challenge
+GenericName=Can't Stop Multiplayer Game
+Comment=Juego multijugador de escritorio Risk Challenge (Can't Stop)
+Exec=risk-challenge
+Icon=risk-challenge
+Terminal=false
+Categories=Game;BoardGame;
