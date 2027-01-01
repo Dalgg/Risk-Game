@@ -5,7 +5,6 @@ using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using RiskGame.Exceptions;
 using RiskGame.Models;
-using RiskGame.Services;
 
 namespace RiskGame.Server.Services
 {
@@ -43,8 +42,8 @@ namespace RiskGame.Server.Services
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Invalid database operation while retrieving the scoreboard.");
-                throw new DataOperationException("Could not retrieve the scoreboard.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not retrieve the scoreboard.", invalidOperationException);
             }
         }
 

@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using RiskGame.Exceptions;
 using RiskGame.Models;
 using RiskGame.Contracts.Friend;
-using RiskGame.Services;
 
 namespace RiskGame.Server.Services
 {
@@ -49,8 +48,8 @@ namespace RiskGame.Server.Services
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Database operation failed while querying pending friendships.");
-                throw new DataOperationException("Could not query pending friendships.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not query pending friendships.", invalidOperationException);
             }
         }
 
@@ -83,8 +82,8 @@ namespace RiskGame.Server.Services
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Database operation failed while responding to the friendship request.");
-                throw new DataOperationException("Could not respond to the friendship request.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not respond to the friendship request.", invalidOperationException);
             }
         }
 
@@ -113,8 +112,8 @@ namespace RiskGame.Server.Services
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Database operation failed while sending the friend request.");
-                throw new DataOperationException("Could not send the friend request.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not send the friend request.", invalidOperationException);
             }
         }
 

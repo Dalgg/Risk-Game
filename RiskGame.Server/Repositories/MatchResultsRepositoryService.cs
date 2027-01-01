@@ -52,8 +52,8 @@ namespace RiskGame.Server.Services
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Invalid database operation while saving the completed match.");
-                throw new DataOperationException("Could not save the completed match.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not save the completed match.", invalidOperationException);
             }
         }
 

@@ -27,7 +27,8 @@ namespace RiskGame.Views
 
             try
             {
-                LobbyDetails lobbyDetails = lobbyViewModel.CreateLobby(RulesVariant.Standard, DefaultTurnDurationSeconds);
+                LobbyDetails lobbyDetails = lobbyViewModel.CreateLobby(
+                    RulesVariant.Standard, DefaultTurnDurationSeconds);
                 OpenLobbyWindow(lobbyDetails, lobbyViewModel);
             }
             catch (DataOperationException dataOperationException)

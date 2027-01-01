@@ -62,7 +62,8 @@ namespace RiskGame.Server.Services
             }
             catch (DbUpdateException databaseUpdateException)
             {
-                throw new DataOperationException("Database error occurred while updating user credentials.", databaseUpdateException);
+                throw new DataOperationException(
+                    "Database error occurred while updating user credentials.", databaseUpdateException);
             }
             catch (DbException databaseException)
             {
@@ -70,8 +71,8 @@ namespace RiskGame.Server.Services
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Database operation failed during login.");
-                throw new DataOperationException("Database operation failed during login.", invalidOperationException);
+                throw new DataOperationException(
+                    "Database operation failed during login.", invalidOperationException);
             }
         }
 
@@ -103,12 +104,13 @@ namespace RiskGame.Server.Services
             }
             catch (DbException databaseException)
             {
-                throw new DataOperationException("Database connection error occurred while looking up the email.", databaseException);
+                throw new DataOperationException(
+                    "Database connection error occurred while looking up the email.", databaseException);
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Database operation failed while looking up the email.");
-                throw new DataOperationException("Database operation failed while looking up the email.", invalidOperationException);
+                throw new DataOperationException(
+                    "Database operation failed while looking up the email.", invalidOperationException);
             }
         }
 
@@ -128,16 +130,18 @@ namespace RiskGame.Server.Services
             }
             catch (DbUpdateException databaseUpdateException)
             {
-                throw new DataOperationException("Database error occurred while saving the new password.", databaseUpdateException);
+                throw new DataOperationException(
+                    "Database error occurred while saving the new password.", databaseUpdateException);
             }
             catch (DbException databaseException)
             {
-                throw new DataOperationException("Database connection error occurred while saving the new password.", databaseException);
+                throw new DataOperationException(
+                    "Database connection error occurred while saving the new password.", databaseException);
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Database operation failed while saving the new password.");
-                throw new DataOperationException("Database operation failed while saving the new password.", invalidOperationException);
+                throw new DataOperationException(
+                    "Database operation failed while saving the new password.", invalidOperationException);
             }
         }
 
@@ -185,12 +189,13 @@ namespace RiskGame.Server.Services
             }
             catch (DbException databaseException)
             {
-                throw new DataOperationException("Could not connect to the database while registering the account.", databaseException);
+                throw new DataOperationException(
+                    "Could not connect to the database while registering the account.", databaseException);
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Database operation failed while validating account registration.");
-                throw new DataOperationException("Could not validate account registration.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not validate account registration.", invalidOperationException);
             }
         }
 
@@ -221,8 +226,8 @@ namespace RiskGame.Server.Services
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Database operation failed while saving the verified account.");
-                throw new DataOperationException("Could not save the verified account.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not save the verified account.", invalidOperationException);
             }
         }
 

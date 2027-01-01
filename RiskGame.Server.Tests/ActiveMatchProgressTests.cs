@@ -160,7 +160,8 @@ namespace RiskGame.Server.Tests
             ActiveMatch match = CreateMatchWithTwoMarkers();
             match.ApplyRoll(TwoNewColumnsDice, FirstRollId);
 
-            System.Exception? rejectedException = Record.Exception(() => match.ChoosePair(SecondRollId, FirstPairIndex));
+            System.Exception? rejectedException = Record.Exception(
+                () => match.ChoosePair(SecondRollId, FirstPairIndex));
 
             Assert.IsType<MatchActionException>(rejectedException);
         }
@@ -216,7 +217,8 @@ namespace RiskGame.Server.Tests
             ActiveMatch match = CreateMatchWithTwoMarkers();
             match.ApplyRoll(TwoNewColumnsDice, FirstRollId);
 
-            System.Exception? rejectedException = Record.Exception(() => match.ChoosePair(SecondRollId, FirstPairIndex, UnavailableColumn));
+            System.Exception? rejectedException = Record.Exception(
+                () => match.ChoosePair(SecondRollId, FirstPairIndex, UnavailableColumn));
 
             Assert.IsType<MatchActionException>(rejectedException);
         }
@@ -249,7 +251,8 @@ namespace RiskGame.Server.Tests
             ActiveMatch match = CreateMatch();
             match.ApplyRoll(DistinctSumsDice, InitialRollId);
 
-            System.Exception? rejectedException = Record.Exception(() => match.ChoosePair(FirstRollId, FirstPairIndex, FirstColumn));
+            System.Exception? rejectedException = Record.Exception(
+                () => match.ChoosePair(FirstRollId, FirstPairIndex, FirstColumn));
 
             Assert.IsType<MatchActionException>(rejectedException);
         }

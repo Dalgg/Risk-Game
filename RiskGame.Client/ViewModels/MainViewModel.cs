@@ -154,7 +154,8 @@ namespace RiskGame.ViewModels
             Dispatcher.UIThread.Post(() => ApplyInboxStatus(session, loaded, hasPending));
         }
 
-        private static void LogInboxFailure(Exception exception, SessionUser session, CancellationToken cancellationToken)
+        private static void LogInboxFailure(
+            Exception exception, SessionUser session, CancellationToken cancellationToken)
         {
             if (!cancellationToken.IsCancellationRequested)
             {

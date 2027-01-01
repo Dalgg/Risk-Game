@@ -122,7 +122,9 @@ namespace RiskGame.Server.Tests
     
                 SessionService.UpdateProfile(setup.Session, ProfileWindowBuilder.UpdatedProfile());
     
-                Assert.Same(ProfileAvatarCatalog.GetImage(ProfileAvatarCatalog.TowerAvatarReference), new MainViewModel().AvatarImage);
+                Assert.Same(
+                    ProfileAvatarCatalog.GetImage(ProfileAvatarCatalog.TowerAvatarReference),
+                    new MainViewModel().AvatarImage);
             });
         }
 

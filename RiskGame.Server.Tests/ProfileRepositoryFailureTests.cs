@@ -21,7 +21,8 @@ namespace RiskGame.Server.Tests
             using ProfileRepositoryFailureBuilder setup = new ProfileRepositoryFailureBuilder();
             setup.DropUsersTable();
 
-            Assert.Throws<DataOperationException>(() => setup.Repository.GetProfile(ProfileRepositoryFailureBuilder.UserId));
+            Assert.Throws<DataOperationException>(
+                () => setup.Repository.GetProfile(ProfileRepositoryFailureBuilder.UserId));
         }
 
         [Fact]
@@ -135,7 +136,8 @@ namespace RiskGame.Server.Tests
             using ProfileRepositoryFailureBuilder setup = new ProfileRepositoryFailureBuilder();
             setup.FailWrites = true;
 
-            Record.Exception(() => setup.Repository.UpdateNickname(ProfileRepositoryFailureBuilder.UserId, NewNickname));
+            Record.Exception(
+                () => setup.Repository.UpdateNickname(ProfileRepositoryFailureBuilder.UserId, NewNickname));
 
             Assert.Equal(ProfileRepositoryFailureBuilder.OriginalNickname, setup.ReadUser().Nickname);
         }

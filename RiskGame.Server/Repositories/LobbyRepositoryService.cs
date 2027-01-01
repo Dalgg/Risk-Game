@@ -6,7 +6,6 @@ using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using RiskGame.Exceptions;
 using RiskGame.Models;
-using RiskGame.Services;
 
 namespace RiskGame.Server.Services
 {
@@ -66,8 +65,8 @@ namespace RiskGame.Server.Services
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Database operation failed while querying the lobby.");
-                throw new DataOperationException("Could not query the lobby from the database.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not query the lobby from the database.", invalidOperationException);
             }
         }
 
@@ -94,16 +93,18 @@ namespace RiskGame.Server.Services
             }
             catch (DbUpdateException databaseUpdateException)
             {
-                throw new DataOperationException("Could not persist the new lobby in the database.", databaseUpdateException);
+                throw new DataOperationException(
+                    "Could not persist the new lobby in the database.", databaseUpdateException);
             }
             catch (DbException databaseException)
             {
-                throw new DataOperationException("Could not connect to the database to create the lobby.", databaseException);
+                throw new DataOperationException(
+                    "Could not connect to the database to create the lobby.", databaseException);
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Database operation failed while creating the lobby.");
-                throw new DataOperationException("Could not create the lobby in the database.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not create the lobby in the database.", invalidOperationException);
             }
         }
 
@@ -132,8 +133,8 @@ namespace RiskGame.Server.Services
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Database operation failed while saving lobby settings.");
-                throw new DataOperationException("Could not save lobby settings.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not save lobby settings.", invalidOperationException);
             }
         }
 
@@ -158,16 +159,18 @@ namespace RiskGame.Server.Services
             }
             catch (DbUpdateException databaseUpdateException)
             {
-                throw new DataOperationException("Could not persist the match in the database.", databaseUpdateException);
+                throw new DataOperationException(
+                    "Could not persist the match in the database.", databaseUpdateException);
             }
             catch (DbException databaseException)
             {
-                throw new DataOperationException("Could not connect to the database to create the match.", databaseException);
+                throw new DataOperationException(
+                    "Could not connect to the database to create the match.", databaseException);
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Database operation failed while creating the match.");
-                throw new DataOperationException("Could not create the match in the database.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not create the match in the database.", invalidOperationException);
             }
         }
 
@@ -220,8 +223,8 @@ namespace RiskGame.Server.Services
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Database operation failed while querying the friends list.");
-                throw new DataOperationException("Could not query friends list from the database.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not query friends list from the database.", invalidOperationException);
             }
             return friends;
         }
@@ -259,16 +262,18 @@ namespace RiskGame.Server.Services
             }
             catch (DbUpdateException databaseUpdateException)
             {
-                throw new DataOperationException("Could not persist the lobby invitation in the database.", databaseUpdateException);
+                throw new DataOperationException(
+                    "Could not persist the lobby invitation in the database.", databaseUpdateException);
             }
             catch (DbException databaseException)
             {
-                throw new DataOperationException("Could not connect to the database to create the lobby invitation.", databaseException);
+                throw new DataOperationException(
+                    "Could not connect to the database to create the lobby invitation.", databaseException);
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Database operation failed while creating the lobby invitation.");
-                throw new DataOperationException("Could not create the lobby invitation in the database.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not create the lobby invitation in the database.", invalidOperationException);
             }
         }
 

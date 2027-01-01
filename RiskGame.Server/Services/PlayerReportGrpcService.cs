@@ -55,7 +55,8 @@ namespace RiskGame.Server.Services
             return new RpcException(new Status(statusCode, dataOperationException.Message));
         }
 
-        private static StatusCode ResolveDataFailure(DataOperationException dataOperationException, StatusCode statusCode)
+        private static StatusCode ResolveDataFailure(
+            DataOperationException dataOperationException, StatusCode statusCode)
         {
             if (dataOperationException is ProfileNotFoundException)
             {

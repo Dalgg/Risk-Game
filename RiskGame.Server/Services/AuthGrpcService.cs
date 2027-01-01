@@ -209,7 +209,8 @@ namespace RiskGame.Server.Services
             }
             catch (DataOperationException dataOperationException)
             {
-                throw CreatePasswordResetException(dataOperationException, "Could not resend the password reset email.");
+                throw CreatePasswordResetException(
+                    dataOperationException, "Could not resend the password reset email.");
             }
         }
 

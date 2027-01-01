@@ -25,7 +25,8 @@ namespace RiskGame.Server.Services
         private const int NoPendingReturns = 0;
         private const int InvalidUserIdentifier = 0;
         private readonly object syncLock = new object();
-        private readonly Dictionary<string, ActiveLobbyRoom> roomsByCode = new Dictionary<string, ActiveLobbyRoom>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, ActiveLobbyRoom> roomsByCode =
+            new Dictionary<string, ActiveLobbyRoom>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<int, string> userToLobbyCode = new Dictionary<int, string>();
         private readonly LobbyRepositoryService lobbyRepository;
         private readonly ProfileSessionRegistry sessionRegistry;        
@@ -769,7 +770,8 @@ namespace RiskGame.Server.Services
             }
         }
 
-        private static void WriteLobbyEvent(IServerStreamWriter<LobbyEvent> subscriberStream, LobbyEvent notificationEvent)
+        private static void WriteLobbyEvent(
+            IServerStreamWriter<LobbyEvent> subscriberStream, LobbyEvent notificationEvent)
         {
             try
             {
@@ -836,9 +838,11 @@ namespace RiskGame.Server.Services
 
             public List<LobbyPlayer> Players { get; } = new List<LobbyPlayer>();
 
-            public Dictionary<int, IServerStreamWriter<LobbyEvent>> Subscribers { get; } = new Dictionary<int, IServerStreamWriter<LobbyEvent>>();
+            public Dictionary<int, IServerStreamWriter<LobbyEvent>> Subscribers { get; } =
+                new Dictionary<int, IServerStreamWriter<LobbyEvent>>();
 
-            public Dictionary<int, IServerStreamWriter<ChatMessage>> ChatSubscribers { get; } = new Dictionary<int, IServerStreamWriter<ChatMessage>>();
+            public Dictionary<int, IServerStreamWriter<ChatMessage>> ChatSubscribers { get; } =
+                new Dictionary<int, IServerStreamWriter<ChatMessage>>();
         }
     }
 }

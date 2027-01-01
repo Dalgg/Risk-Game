@@ -329,16 +329,28 @@ namespace RiskGame.Server.Tests
 
             Assert.Equal(
                 ClientStrings.ProfilePasswordEmptyError,
-                ClientForgotPasswordViewModel.ValidateResetInputs(string.Empty, PasswordManagementBuilder.ReplacementPassword, PasswordManagementBuilder.ReplacementPassword));
+                ClientForgotPasswordViewModel.ValidateResetInputs(
+                    string.Empty,
+                    PasswordManagementBuilder.ReplacementPassword,
+                    PasswordManagementBuilder.ReplacementPassword));
             Assert.Equal(
                 ClientStrings.ProfilePasswordMismatchError,
-                ClientForgotPasswordViewModel.ValidateResetInputs(ValidSampleCode, PasswordManagementBuilder.ReplacementPassword, MismatchedPassword));
+                ClientForgotPasswordViewModel.ValidateResetInputs(
+                    ValidSampleCode,
+                    PasswordManagementBuilder.ReplacementPassword,
+                    MismatchedPassword));
             Assert.Equal(
                 ClientStrings.ProfilePasswordPolicyError,
-                ClientForgotPasswordViewModel.ValidateResetInputs(ValidSampleCode, PasswordManagementBuilder.WeakPassword, PasswordManagementBuilder.WeakPassword));
+                ClientForgotPasswordViewModel.ValidateResetInputs(
+                    ValidSampleCode,
+                    PasswordManagementBuilder.WeakPassword,
+                    PasswordManagementBuilder.WeakPassword));
             Assert.Equal(
                 string.Empty,
-                ClientForgotPasswordViewModel.ValidateResetInputs(ValidSampleCode, PasswordManagementBuilder.ReplacementPassword, PasswordManagementBuilder.ReplacementPassword));
+                ClientForgotPasswordViewModel.ValidateResetInputs(
+                    ValidSampleCode,
+                    PasswordManagementBuilder.ReplacementPassword,
+                    PasswordManagementBuilder.ReplacementPassword));
         }
     }
 }

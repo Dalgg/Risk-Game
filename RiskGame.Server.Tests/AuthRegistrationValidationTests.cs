@@ -23,7 +23,8 @@ namespace RiskGame.Server.Tests
         {
             AuthRepositoryService repositoryService = new AuthRepositoryService();
 
-            RegisterResult result = repositoryService.ValidateRegistration(WhitespaceInput, ValidUsername, ValidPassword);
+            RegisterResult result = repositoryService.ValidateRegistration(
+                WhitespaceInput, ValidUsername, ValidPassword);
 
             Assert.Equal(RegisterResult.EmptyFields, result);
         }
@@ -64,7 +65,8 @@ namespace RiskGame.Server.Tests
             AuthRepositoryService repositoryService = new AuthRepositoryService();
             string oversizedEmail = new string(FillerCharacter, OversizedLocalPartLength) + OversizedEmailDomain;
 
-            RegisterResult result = repositoryService.ValidateRegistration(oversizedEmail, ValidUsername, ValidPassword);
+            RegisterResult result = repositoryService.ValidateRegistration(
+                oversizedEmail, ValidUsername, ValidPassword);
 
             Assert.Equal(RegisterResult.InvalidEmail, result);
         }

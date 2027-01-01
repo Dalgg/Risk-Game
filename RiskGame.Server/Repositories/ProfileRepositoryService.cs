@@ -39,8 +39,8 @@ namespace RiskGame.Server.Services
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Invalid database operation while retrieving the player profile.");
-                throw new DataOperationException("Could not retrieve the player profile.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not retrieve the player profile.", invalidOperationException);
             }
         }
 
@@ -65,8 +65,8 @@ namespace RiskGame.Server.Services
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Invalid database operation while saving the nickname.");
-                throw new DataOperationException("Could not save the nickname.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not save the nickname.", invalidOperationException);
             }
         }
 
@@ -91,8 +91,8 @@ namespace RiskGame.Server.Services
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Invalid database operation while saving the profile avatar.");
-                throw new DataOperationException("Could not save the profile avatar.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not save the profile avatar.", invalidOperationException);
             }
         }
 
@@ -128,8 +128,8 @@ namespace RiskGame.Server.Services
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Invalid database operation while saving the new password.");
-                throw new DataOperationException("Could not save the new password.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not save the new password.", invalidOperationException);
             }
         }
 

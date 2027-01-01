@@ -25,7 +25,9 @@ namespace RiskGame.Services
                 HashAlgorithmName.SHA256,
                 HashSize);
 
-            return $"{Prefix}${Iterations}${Convert.ToBase64String(saltBytes)}${Convert.ToBase64String(derivedHashBytes)}";
+            string saltSegment = Convert.ToBase64String(saltBytes);
+            string hashSegment = Convert.ToBase64String(derivedHashBytes);
+            return $"{Prefix}${Iterations}${saltSegment}${hashSegment}";
         }
 
         public static PasswordVerificationResult Verify(string password, string storedValue)

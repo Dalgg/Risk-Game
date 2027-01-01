@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using RiskGame.Exceptions;
 using RiskGame.Models;
-using RiskGame.Services;
 
 namespace RiskGame.Server.Services
 {
@@ -47,8 +46,8 @@ namespace RiskGame.Server.Services
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Invalid database operation while saving the player report.");
-                throw new DataOperationException("Could not save the player report.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not save the player report.", invalidOperationException);
             }
         }
 

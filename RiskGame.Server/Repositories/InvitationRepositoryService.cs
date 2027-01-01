@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using RiskGame.Contracts.Invitation;
 using RiskGame.Exceptions;
 using RiskGame.Models;
-using RiskGame.Services;
 
 namespace RiskGame.Server.Services
 {
@@ -56,8 +55,8 @@ namespace RiskGame.Server.Services
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Database operation failed while loading lobby invitations.");
-                throw new DataOperationException("Could not load lobby invitations.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not load lobby invitations.", invalidOperationException);
             }
         }
 
@@ -82,8 +81,8 @@ namespace RiskGame.Server.Services
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Database operation failed while retrieving the invitation.");
-                throw new DataOperationException("Could not retrieve the invitation.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not retrieve the invitation.", invalidOperationException);
             }
         }
 
@@ -119,8 +118,8 @@ namespace RiskGame.Server.Services
             }
             catch (InvalidOperationException invalidOperationException)
             {
-                JsonLogger.Error(invalidOperationException, "Database operation failed while resolving the invitation.");
-                throw new DataOperationException("Could not resolve the invitation.", invalidOperationException);
+                throw new DataOperationException(
+                    "Could not resolve the invitation.", invalidOperationException);
             }
         }
     }
